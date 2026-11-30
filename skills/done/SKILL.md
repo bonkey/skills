@@ -74,10 +74,10 @@ If no ticket is obviously linked, skip this step — don't guess.
 
 Report what happened, drawing the facts from the script's output (or the PR path you took):
 
-- **Merged locally** (`SHIP: DONE`): print the `old → new` commit on the default branch and the changes summary
-- **PR updated**: print the PR URL
-- **PR created**: print the PR URL
-- **Ticket updated**: print the ticket ID and new status (if applicable)
+- **Merged locally** (`SHIP: DONE`): report the `old → new` commit on the default branch and the changes summary
+- **PR updated**: report the PR URL
+- **PR created**: report the PR URL
+- **Ticket updated**: report the ticket ID and new status (if applicable)
 
 ## Reference
 
