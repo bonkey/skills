@@ -60,7 +60,7 @@ npx skills add bonkey/skills -g --skill pr -y
 
 ### [pr-comment-triage](skills/pr-comment-triage/SKILL.md)
 
-Reviews all comments on the current pull request, reading every page of the GitHub API results, evaluates whether each one still needs action, addresses or resolves each thread, and leaves a short explanation reply marked `🤖 Generated with Claude Code` on every thread it resolves. Treats remarks from AI review agents as unverified claims: it confirms each one in the code before changing a line, and rejects the ones the code contradicts. Ends each run with a linked list of the comments it posted.
+Reviews all comments on the current pull request, reading every page of the GitHub API results, evaluates whether each one still needs action, addresses or resolves each thread, and leaves a short explanation reply, ending in an attribution line that names the agent and model, on every thread it resolves. Treats remarks from AI review agents as unverified claims: it confirms each one in the code before changing a line, and rejects the ones the code contradicts. After it pushes, it sets up a recurring check for new comments. Ends each run with a linked list of the comments it posted.
 
 ```sh
 npx skills add bonkey/skills -g --skill pr-comment-triage -y

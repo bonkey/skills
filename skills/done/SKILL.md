@@ -52,8 +52,6 @@ Push the current branch to its remote so the PR updates:
 wt step push
 ```
 
-Then post a comment on the PR summarizing the changes.
-
 ### 2b. Create PR (main is protected)
 
 Push the current branch and open a PR:

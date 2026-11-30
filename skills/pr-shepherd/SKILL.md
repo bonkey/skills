@@ -46,7 +46,7 @@ Related skills do parts of this job. Call them instead of re-implementing them:
 - Rebase before you trust CI. A branch that is behind or conflicted produces check results about code that will not be merged.
 - Never force-push a branch that carries commits you did not make without telling the user first.
 - Stop at the human wall. Required approvals, `CODEOWNERS` sign-off, product decisions, and repository settings are not yours to satisfy — name them and hand them back.
-- Mark every comment you post to the PR with a trailing attribution line on its own line: `🤖 Generated with Claude Code`.
+- Mark every comment you post to the PR with the attribution line `pr-comment-triage` defines, on its own line at the end of the comment.
 - Report each posted comment with the URL the API returned at post time. Never reconstruct a link.
 - Each run reads live state fresh. Assume the skill runs many times on the same PR and that both the code and the comments moved since the last run.
 
