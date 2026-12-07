@@ -34,7 +34,7 @@ description: "Edit or draft prose that respects the reader's time. Cuts AI slop 
 | **Empty intensifiers**: "very", "truly", "incredibly", "significantly" | Delete. If the emphasis matters, buy it with a stronger noun or verb. |
 | **Inflated vocabulary**: delve, robust, comprehensive, crucial, seamless, leverage, landscape, foster, showcase, underscore | Swap for the plain word. |
 | **The triad tic**: "fast, reliable, and scalable" in every other sentence | Keep the one claim that is true and load-bearing. Threes are rhythm pretending to be content. |
-| **"It's not just X, it's Y"** and "not only… but also" | Say Y. |
+| **"It's not just X, it's Y"**, "not only… but also", "doesn't take X, only Y", "not X but Y" | Say Y. |
 | **Throat-clearing**: "In today's fast-paced world…", "It's important to note that…", "Let's dive in" | Delete. Start at the point. For a cold reader, tighten to one orienting sentence instead. |
 | **The recap ending**: "In conclusion", a final paragraph restating the piece | End when the last new thing has been said. A one-line closing beat may stay where the register expects one. A paragraph restating the piece may not. |
 | **Em-dashes and semicolons** | Split the sentence, or join the halves with a written-out link ("so", "but", "because"). A comma or colon is fine where it reads naturally. |
@@ -85,13 +85,20 @@ The default when the user hands over text or points at a file. Run the workflow 
 
 When drafting prose for the user (a PR description, an email, an announcement, a README section, a post), the contract applies while writing. Know the point before the first sentence. Outline first, write second, even if the outline lives in your head. Then run the edit-mode workflow on your own draft before showing it.
 
+For a cold reader, such as a post or an announcement, use the read-back (workflow step 5) to check that each sentence lands on first read:
+
+- **Claim first.** Each sentence leads with its claim.
+- **Colon reveal.** Prefer "X is simple: do Y" to a negation followed by an alternative. "Faster builds don't take a bigger machine, only a warm cache" becomes "Faster builds are simple: keep the cache warm."
+- **Concrete verb.** Prefer a concrete verb to a measured abstraction.
+- **Say it once.** Never restate the title, a table or a figure in prose.
+
 ## Workflow (edit mode)
 
 1. **Read it whole.** Identify the register (email, README, announcement, essay, message) and the one reader it is for. Every later choice is measured against those two. The register also sets cut depth. A **warm reader** already has context (email, PR description, review comment, chat message), so cut wind-up and closings outright. A **cold reader** arrives from a link with nothing (blog post, announcement, essay), so keep one sentence of orientation up front and allow a single closing beat.
 2. **Cut pass.** Remove sentences that neither inform nor advance, and every slop tell from the table: throat-clearing, hedge stacks, recaps, intensifiers.
 3. **Swap pass.** Plain words, familiar combinations, jargon that stopped paying rent. Em-dashes and semicolons become periods or written-out links.
 4. **Check the opening.** Does it start as close to the end as possible? If the first paragraph is wind-up, cut it. For a cold reader, compress it to the single sentence that orients.
-5. **Read it back.** Where you stumble or drift, the reader will too. A stretch where every sentence has the same length and shape reads as nobody-home, so cut unevenly to restore pulse. Where two sentences sit side by side with no link, the reader has to guess how they relate. Write the link.
+5. **Read it back.** Where you stumble or drift, the reader will too. A stretch where every sentence has the same length and shape reads as nobody-home, so cut unevenly to restore pulse. Where two sentences sit side by side with no link, the reader has to guess how they relate. Write the link. Run this step after every edit pass, late fixes included. Read each edited sentence together with the line before its heading, the heading and the next sentence, because the reader meets them in that order.
 6. **Verify.** Meaning intact. Hedges with real uncertainty kept. Voice intact: the writer would still recognize themselves.
 
 ## Guardrails
@@ -101,6 +108,7 @@ When drafting prose for the user (a PR description, an email, an announcement, a
 - **Flag, don't rebuild.** Wrong order, missing context, bullets where a connected argument should be. Report these to the writer instead of silently restructuring.
 - **Deliberate style is not slop.** Repetition, rhythm, a long sentence built long on purpose. In creative or literary text, edit with a lighter hand and ask when unsure.
 - **A tight text stays untouched.** If there is little to cut, say so. Do not manufacture edits to justify the pass.
+- **Never bolt a heading's claim onto its body.** A rule that a body must stand without its heading is met when the body already reads fine. When the body would echo the heading, change the heading.
 
 ## Neighbors
 
