@@ -29,7 +29,7 @@ skills/done/scripts/ship.sh
 
 The script prints a `=== SHIP: STATE ===` block, then one of:
 
-- **`=== SHIP: DONE ===`** — the local-merge happy path completed (fast-forwarded the default branch to your commit(s), pushed to origin, worktree preserved). Go to **Step 3**.
+- **`=== SHIP: DONE ===`** — the local-merge happy path completed (fast-forwarded the default branch to your commit(s), pushed to origin, worktree preserved). On the default branch, the script pushes its unpushed commits to origin and prints the same block. Go to **Step 3**.
 - **`=== SHIP: HANDOFF ===`** — the script stopped on purpose; read `suggested_path:` and the `reason:` lines and continue below. The STATE block is complete, so don't re-gather it.
 - **`=== SHIP: ERROR ===`** — a step failed; read `step:`/`detail:`, investigate, and resolve manually.
 
@@ -41,7 +41,8 @@ The script prints a `=== SHIP: STATE ===` block, then one of:
 | `create-pr`   | Default branch is protected | **Step 2b** |
 | `commit`      | Uncommitted changes in the tree | Review them (Step 1) — exclude anything unrelated — commit, then re-run Step 2 |
 | `resolve`     | A merge/rebase/conflict is in progress | Resolve it, then re-run Step 2 |
-| `manual`      | Detached HEAD, on default branch, behind origin, or diverged | Reconcile the stated condition, then re-run Step 2 |
+| `manual`      | Detached HEAD, on the default branch with nothing the script can push, behind origin, or diverged | Reconcile the stated condition, then re-run Step 2 |
+| `push-remote` | The default branch's checkout holds uncommitted changes | Never stash or commit those files. Push the fast-forward to origin with `git push origin HEAD:<default>`. Report that the local default branch is behind origin and that the other checkout's work may conflict with the pushed files. Go to **Step 3** |
 | `nothing`     | Nothing to ship | Confirm with the user; likely already shipped |
 
 ### 2a. Update existing PR
@@ -74,7 +75,7 @@ If no ticket is obviously linked, skip this step — don't guess.
 
 Report what happened, drawing the facts from the script's output (or the PR path you took):
 
-- **Merged locally** (`SHIP: DONE`): report the `old → new` commit on the default branch and the changes summary
+- **Merged locally, or pushed from the default branch** (`SHIP: DONE`): report the `old → new` commit on the default branch and the changes summary
 - **PR updated**: report the PR URL
 - **PR created**: report the PR URL
 - **Ticket updated**: report the ticket ID and new status (if applicable)
