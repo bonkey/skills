@@ -35,7 +35,7 @@ If the user explicitly names a different base branch, rebase onto that branch in
 - Do not discard code without being able to justify why it is obsolete or incorrect.
 - Keep the final file consistent, compilable, and stylistically aligned with the surrounding code.
 - Never rebase the default branch onto itself; if the current branch *is* the default branch, stop and tell the user.
-- If the working tree has uncommitted changes before starting a rebase, stop and ask the user how to handle them. Do not use `git stash`.
+- If the working tree has uncommitted changes before starting a rebase, stop and ask the user how to handle them. Do not create a stash with `git stash`. Dropping the entry that a conflicted autostash apply left behind is part of finishing that apply (step 1a).
 - Rebasing rewrites history, so if a push is needed afterwards, use `git push --force-with-lease`, never a plain `--force`.
 
 ## When to ask the user
@@ -68,9 +68,46 @@ ls .git/rebase-merge .git/rebase-apply 2>/dev/null
 
 - **Rebase in progress** → skip to step 3 and resume it.
 - **Merge or cherry-pick in progress** → resolve the conflicts using the same care described below, then finish with the continuation command that matches the operation (`git merge --continue` or `git cherry-pick --continue`) instead of `git rebase --continue`.
+- **Conflicted stash or autostash apply** → continue with step 1a. This is the state when `git status` lists unmerged paths, no rebase directory exists, `.git/MERGE_HEAD` and `.git/CHERRY_PICK_HEAD` are absent, and `git stash list` shows an entry named `autostash`.
 - **Clean state** → continue with step 2.
 
-If the working tree is dirty and no rebase is in progress, stop and ask the user how to proceed. Do not stash.
+If the working tree is dirty and none of the states above applies, stop and ask the user how to proceed. Do not create a stash.
+
+### 1a. Finish a conflicted stash or autostash apply
+
+Git stashed the uncommitted changes, moved the branch, and hit conflicts while applying them again. The stash entry stays in the list until someone drops it.
+
+Record the entry's hash first. All worktrees of a repository share one stash list, so a position such as `stash@{0}` can point at another entry a moment later.
+
+```sh
+git stash list --format='%H %gd %gs'
+```
+
+If the unmerged paths come from a manual `git stash pop` or `git stash apply`, no entry is named `autostash`. Ask the user which entry was applied.
+
+Resolve each conflicted file as in steps 3–5. Here stage 2 (`ours`) is the branch as it stands and stage 3 (`theirs`) is the stashed change.
+
+Then restore the staged and unstaged split the changes had before the stash. Git stages every stashed file that applies cleanly, whatever its earlier state. The stash's index commit (`<hash>^2`) records what was staged, and `<hash>^1` is its base:
+
+```sh
+git diff --name-only <hash>^1 <hash>^2   # files that were staged
+git diff --name-only <hash>^1 <hash>     # every stashed file
+```
+
+Stage the files of the first list with `git add`. Unstage every other stashed file with `git restore --staged <file>`, which also clears the unmerged state of a resolved file. A file that was only partly staged cannot be split again, so stage it whole and tell the user.
+
+Verify each stashed file against the stash. For a file the branch update did not touch, `git diff <hash> -- <file>` prints nothing. For a resolved file, compare the stashed change (`git diff <hash>^1 <hash> -- <file>`) with the current one (`git diff HEAD -- <file>`) and confirm that nothing from the stash is missing.
+
+Drop the entry by its hash, never by position. Look up its current position immediately before dropping:
+
+```sh
+git stash list --format='%H %gd' | grep <hash>
+git stash drop 'stash@{<n>}'
+```
+
+Report the hash to the user. The dropped commit stays reachable by that hash until git prunes it.
+
+When the current branch is the default branch and level with its remote, there is nothing to rebase after resolving: report the restored changes and stop. Otherwise the working tree holds the restored uncommitted changes, so ask the user how to handle them before step 2.
 
 ### 2. Detect the default branch and start the rebase
 
