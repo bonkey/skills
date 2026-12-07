@@ -118,15 +118,17 @@ if [ "$dirty_files" != "0" ]; then
 fi
 [ "$branch" != "$default" ] && [ "$ahead" = "0" ] && handoff "nothing" "clean tree and 0 commits ahead of $default — nothing to ship"
 
-# --- default checkout: must be clean before the merge moves it ------------
-# `wt merge` updates the checkout that holds the default branch. Uncommitted
-# files there may be another session's work, so the agent pushes to origin
-# and leaves that checkout untouched.
+# --- default checkout: no uncommitted file the branch also changes --------
+# `wt merge` updates the checkout that holds the default branch and refuses
+# when an uncommitted file there is one the branch changes. Those files may
+# be another session's work, so the agent pushes to origin and leaves that
+# checkout untouched.
 if [ "$branch" != "$default" ] && [ -n "$default_wt" ]; then
-  default_wt_dirty="$(git -C "$default_wt" status --porcelain 2>/dev/null)"
+  default_wt_dirty="$( { git -C "$default_wt" diff --name-only HEAD; git -C "$default_wt" ls-files --others --exclude-standard; } 2>/dev/null \
+    | grep -Fxf <(git diff --name-only "$default" HEAD 2>/dev/null) || true)"
   if [ -n "$default_wt_dirty" ] && git merge-base --is-ancestor "origin/$default" HEAD 2>/dev/null; then
     emit ""
-    emit "uncommitted changes in $default_wt:"
+    emit "uncommitted changes in $default_wt to files this branch changes:"
     emit "$default_wt_dirty"
     handoff "push-remote" "the $default checkout at $default_wt has uncommitted changes — leave them untouched and push the fast-forward to origin"
   fi

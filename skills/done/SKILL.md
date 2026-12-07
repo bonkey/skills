@@ -42,7 +42,7 @@ The script prints a `=== SHIP: STATE ===` block, then one of:
 | `commit`      | Uncommitted changes in the tree | Review them (Step 1) — exclude anything unrelated — commit, then re-run Step 2 |
 | `resolve`     | A merge/rebase/conflict is in progress | Resolve it, then re-run Step 2 |
 | `manual`      | Detached HEAD, on the default branch with nothing the script can push, behind origin, or diverged | Reconcile the stated condition, then re-run Step 2 |
-| `push-remote` | The default branch's checkout holds uncommitted changes | Never stash or commit those files. Push the fast-forward to origin with `git push origin HEAD:<default>`. Report that the local default branch is behind origin and that the other checkout's work may conflict with the pushed files. Go to **Step 3** |
+| `push-remote` | The default branch's checkout holds uncommitted changes to files this branch changes | Never stash or commit those files. Push the fast-forward to origin with `git push origin HEAD:<default>`. Report that the local default branch is behind origin and that the other checkout's work may conflict with the pushed files. Go to **Step 3** |
 | `nothing`     | Nothing to ship | Confirm with the user; likely already shipped |
 
 ### 2a. Update existing PR
