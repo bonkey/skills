@@ -1,5 +1,5 @@
 # Update all skill references
-update-all: update-skills-manual update-plugin-forge update-plugin-meister update-done update-pr-comment-triage update-pr-shepherd update-smooth-rebase update-exec-summary update-timeless-docs
+update-all: update-skills-manual update-plugin-forge update-plugin-meister update-done update-pr-comment-triage update-pr-shepherd update-smooth-rebase update-exec-summary update-timeless-docs update-ios-workbench
 
 # Fetch latest Anthropic skill builder guide for skills-manual
 update-skills-manual:
@@ -60,4 +60,8 @@ update-exec-summary:
 
 # No external references required for timeless-docs
 update-timeless-docs:
+    @true
+
+# No external references required for ios-workbench; its tools document themselves with --help
+update-ios-workbench:
     @true

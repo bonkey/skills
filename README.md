@@ -90,6 +90,14 @@ Summarize the last substantive assistant message in plain language for decision-
 npx skills add bonkey/skills -g --skill exec-summary -y
 ```
 
+### [ios-workbench](skills/ios-workbench/SKILL.md)
+
+Which tool does each job on an iOS or macOS app: SweetPad for builds, mobilecli for simulators and devices, xcodectl for Xcode versions and runtimes, simless for SwiftUI screen checks. Also covers Xcode MCP access and what to do when a test run ends abnormally.
+
+```sh
+npx skills add bonkey/skills -g --skill ios-workbench -y
+```
+
 ### [write-responsibly](skills/write-responsibly/SKILL.md)
 
 Edit or draft prose that respects the reader's time. Cuts AI slop (hedge stacks, filler, inflated words, throat-clearing, em-dashes, semicolons) while keeping the writer's voice and register.
