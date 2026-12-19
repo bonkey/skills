@@ -34,7 +34,7 @@ If the user explicitly names a different base branch, rebase onto that branch in
 - If the base branch changed structure and the feature branch changed content, do not assume which one wins. Inspect both and ask if the answer is not obvious.
 - Do not discard code without being able to justify why it is obsolete or incorrect.
 - Keep the final file consistent, compilable, and stylistically aligned with the surrounding code.
-- Never rebase the default branch onto itself; if the current branch *is* the default branch, stop and tell the user.
+- If the current branch is the default branch, stop and tell the user when it is level with or only behind origin. When it holds commits that origin lacks, list them (`git log --oneline origin/<default-branch>..HEAD`) and rebase it onto `origin/<default-branch>` like any other branch.
 - If the working tree has uncommitted changes before starting a rebase, stop and ask the user how to handle them. Do not create a stash with `git stash`. Dropping the entry that a conflicted autostash apply left behind is part of finishing that apply (step 1a).
 - Rebasing rewrites history, so if a push is needed afterwards, use `git push --force-with-lease`, never a plain `--force`.
 
@@ -63,12 +63,12 @@ Check whether a rebase (or another conflicted operation) is already in progress:
 
 ```sh
 git status
-ls .git/rebase-merge .git/rebase-apply 2>/dev/null
+ls -d "$(git rev-parse --git-path rebase-merge)" "$(git rev-parse --git-path rebase-apply)" 2>/dev/null
 ```
 
 - **Rebase in progress** → skip to step 3 and resume it.
 - **Merge or cherry-pick in progress** → resolve the conflicts using the same care described below, then finish with the continuation command that matches the operation (`git merge --continue` or `git cherry-pick --continue`) instead of `git rebase --continue`.
-- **Conflicted stash or autostash apply** → continue with step 1a. This is the state when `git status` lists unmerged paths, no rebase directory exists, `.git/MERGE_HEAD` and `.git/CHERRY_PICK_HEAD` are absent, and `git stash list` shows an entry named `autostash`.
+- **Conflicted stash or autostash apply** → continue with step 1a. This is the state when `git status` lists unmerged paths, no rebase directory exists, the files at `git rev-parse --git-path MERGE_HEAD` and `git rev-parse --git-path CHERRY_PICK_HEAD` are absent, and `git stash list` shows an entry named `autostash`.
 - **Clean state** → continue with step 2.
 
 If the working tree is dirty and none of the states above applies, stop and ask the user how to proceed. Do not create a stash.
@@ -160,7 +160,7 @@ git show :2:path/to/file
 git show :3:path/to/file
 ```
 
-During a rebase, remember that stage 2 (`ours`) is the base branch of the rebase — whatever the branch is being rebased *onto* — and stage 3 (`theirs`) is the commit from the current branch being replayed. This is the opposite of what merge intuition suggests. When this skill started the rebase, the base is the default branch; when resuming a rebase that was already in progress, identify the base from the `git status` output ("rebasing onto ...") or `.git/rebase-merge/onto` instead of assuming it is the default branch.
+During a rebase, remember that stage 2 (`ours`) is the base branch of the rebase — whatever the branch is being rebased *onto* — and stage 3 (`theirs`) is the commit from the current branch being replayed. This is the opposite of what merge intuition suggests. When this skill started the rebase, the base is the default branch; when resuming a rebase that was already in progress, identify the base from the `git status` output ("rebasing onto ...") or the file at `git rev-parse --git-path rebase-merge/onto` instead of assuming it is the default branch.
 
 ### 4. Classify each conflict
 
