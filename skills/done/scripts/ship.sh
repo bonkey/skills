@@ -53,7 +53,7 @@ default="$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null
 git fetch origin --quiet 2>/dev/null || true
 
 dirty_files="$(git status --porcelain 2>/dev/null | grep -c . || true)"
-ahead="$(git rev-list --count "$default..HEAD" 2>/dev/null || echo '?')"
+ahead="$(git rev-list --count "origin/$default..HEAD" 2>/dev/null || echo '?')"
 behind_origin="$(git rev-list --count "$default..origin/$default" 2>/dev/null || echo '0')"
 ahead_origin="$(git rev-list --count "origin/$default..$default" 2>/dev/null || echo '?')"
 
@@ -74,7 +74,7 @@ else
 fi
 
 default_wt="$(git worktree list --porcelain 2>/dev/null | awk -v b="refs/heads/$default" '
-  /^worktree /{p=$2} /^branch /{ if ($2==b) print p }' | head -1)"
+  /^worktree /{p=substr($0,10)} /^branch /{ if ($2==b) print p }' | head -1)"
 
 emit "=== SHIP: STATE ==="
 emit "branch: $branch"
@@ -101,9 +101,8 @@ fi
 [ "$op" != "none" ]         && handoff "resolve"   "a $op is in progress — finish or abort it first"
 [ -n "$pr_url" ]            && handoff "update-pr" "an open PR already exists: $pr_url"
 [ "$protected" = "true" ]   && handoff "create-pr" "$default is protected — open a PR instead of merging locally"
-[ "$behind_origin" != "0" ] && handoff "manual"    "local $default is $behind_origin commit(s) behind origin/$default — reconcile first"
-[ "$ff" != "yes" ]          && handoff "manual"    "branch diverged from $default (no fast-forward) — rebase or resolve manually"
-[ "$ahead" = "?" ]          && handoff "manual"    "could not determine commits ahead of $default"
+[ "$branch" = "$default" ] && [ "$behind_origin" != "0" ] && handoff "manual" "local $default is $behind_origin commit(s) behind origin/$default — reconcile first"
+[ "$ahead" = "?" ]          && handoff "manual"    "could not determine commits ahead of origin/$default"
 
 # --- ready check: must be committed and clean ----------------------------
 # The script never stages, so whatever is uncommitted here is the agent's call:
@@ -116,7 +115,23 @@ if [ "$dirty_files" != "0" ]; then
   git status --short
   handoff "commit" "$dirty_files uncommitted change(s) — review (watch for unrelated/stray files), commit what you intend to ship, then re-run"
 fi
-[ "$branch" != "$default" ] && [ "$ahead" = "0" ] && handoff "nothing" "clean tree and 0 commits ahead of $default — nothing to ship"
+[ "$branch" != "$default" ] && [ "$ahead" = "0" ] && handoff "nothing" "clean tree and 0 commits ahead of origin/$default — nothing to ship"
+
+# --- feature branch: only this branch's commits, on top of origin ---------
+# Commits on the local default branch that origin lacks may be another
+# session's work, so they never ship with this branch. A local default branch
+# that is clean and only behind origin is no reason to stop: the merge below
+# fast-forwards it.
+if [ "$branch" != "$default" ]; then
+  if [ "$ahead_origin" != "0" ]; then
+    emit ""
+    emit "commits on local $default that origin/$default lacks:"
+    git log --oneline "origin/$default..$default"
+    handoff "manual" "local $default holds $ahead_origin commit(s) that origin/$default lacks (listed above); they are not part of this ship. Keep them out of the branch, bring in origin/$default, then push with git push origin HEAD:$default"
+  fi
+  git merge-base --is-ancestor "origin/$default" HEAD 2>/dev/null \
+    || handoff "manual" "branch does not contain origin/$default — rebase onto or merge origin/$default (not local $default), re-run the checks, then re-run"
+fi
 
 # --- default checkout: no uncommitted file the branch also changes --------
 # `wt merge` updates the checkout that holds the default branch and refuses
@@ -139,15 +154,15 @@ fi
 # --no-commit: merge only what is already committed (tree is verified clean
 #              above), preserving the agent's commit(s) and message verbatim —
 #              no re-squash, no LLM message regeneration.
+# --no-rebase: keep the branch's history as it is, merge commits included;
+#              the default branch only fast-forwards to it.
 # --no-remove: keep the worktree.
-if [ "$branch" = "$default" ]; then
-  old_main="$(git rev-parse "origin/$default")"
-else
+old_main="$(git rev-parse "origin/$default")"
+if [ "$branch" != "$default" ]; then
   emit ""
   emit "=== SHIP: MERGING ==="
-  old_main="$(git rev-parse "$default")"
 
-  merge_out="$(wt merge --no-commit --no-remove 2>&1)"; rc=$?
+  merge_out="$(wt merge --no-commit --no-rebase --no-remove 2>&1)"; rc=$?
   [ "$rc" -ne 0 ] && { emit "$merge_out"; fail "wt-merge" "wt merge exited $rc"; }
 fi
 

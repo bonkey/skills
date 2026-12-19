@@ -41,7 +41,7 @@ The script prints a `=== SHIP: STATE ===` block, then one of:
 | `create-pr`   | Default branch is protected | **Step 2b** |
 | `commit`      | Uncommitted changes in the tree | Review them (Step 1) — exclude anything unrelated — commit, then re-run Step 2 |
 | `resolve`     | A merge/rebase/conflict is in progress | Resolve it, then re-run Step 2 |
-| `manual`      | Detached HEAD, on the default branch with nothing the script can push, behind origin, or diverged | Reconcile the stated condition, then re-run Step 2 |
+| `manual`      | Detached HEAD; on the default branch with nothing the script can push, or behind origin; local `<default>` holds commits that origin lacks; or the branch does not contain `origin/<default>` | Local `<default>` holds commits origin lacks: they are not part of this ship, so never rebase onto local `<default>` or push it. Keep them out of the branch, bring in `origin/<default>`, run the checks, push with `git push origin HEAD:<default>`, report that local `<default>` still holds those commits, and go to **Step 3**. Branch lacks `origin/<default>`: rebase onto or merge `origin/<default>`, not local `<default>`, run the checks again, then re-run Step 2. Otherwise reconcile the stated condition, then re-run Step 2 |
 | `push-remote` | The default branch's checkout holds uncommitted changes to files this branch changes | Never stash or commit those files. Push the fast-forward to origin with `git push origin HEAD:<default>`. Report that the local default branch is behind origin and that the other checkout's work may conflict with the pushed files. Go to **Step 3** |
 | `nothing`     | Nothing to ship | Confirm with the user; likely already shipped |
 

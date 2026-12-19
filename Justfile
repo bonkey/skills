@@ -1,6 +1,10 @@
 # Update all skill references
 update-all: update-skills-manual update-plugin-forge update-plugin-meister update-done update-pr-comment-triage update-pr-shepherd update-smooth-rebase update-exec-summary update-timeless-docs update-ios-workbench
 
+# Run the fixture tests for done's ship.sh
+test-done:
+    tests/done-ship.sh
+
 # Fetch latest Anthropic skill builder guide for skills-manual
 update-skills-manual:
     curl -sL "https://gist.githubusercontent.com/joyrexus/ff71917b4fc0a2cbc84974212da34a4a/raw" -o skills/skills-manual/references/skill-builder-guide.md
