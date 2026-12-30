@@ -98,6 +98,14 @@ Which tool does each job on an iOS or macOS app: SweetPad for builds, mobilecli 
 npx skills add bonkey/skills -g --skill ios-workbench -y
 ```
 
+### [anyrecipe](skills/anyrecipe/SKILL.md)
+
+Fetches a recipe from any website, social post, photo or text, rewrites it and saves it to AnyList with its photo. Writes in one language, Polish by default. Uses metric units with household measures, shopping-list ingredient names with the local shop name for the country you are in, and simple steps that repeat every amount, reordered so that waiting time is used and early work is listed first. Signs in through the AnyList API with credentials from 1Password and keeps only the tokens, in the macOS Keychain. The default language and units are set under Defaults in the skill.
+
+```sh
+npx skills add bonkey/skills -g --skill anyrecipe -y
+```
+
 ### [write-responsibly](skills/write-responsibly/SKILL.md)
 
 Edit or draft prose that respects the reader's time. Cuts AI slop (hedge stacks, filler, inflated words, throat-clearing, em-dashes, semicolons) while keeping the writer's voice and register.
